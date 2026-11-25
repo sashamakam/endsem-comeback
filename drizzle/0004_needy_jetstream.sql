@@ -1,0 +1,1 @@
+ALTER TABLE `profiles` ADD `leaderboard_hidden` integer DEFAULT 0 NOT NULL;

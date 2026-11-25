@@ -1,0 +1,1 @@
+ALTER TABLE `profiles` ADD `onboarded` integer DEFAULT 0 NOT NULL;

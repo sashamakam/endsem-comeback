@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {buildProfileStats,addStudyDays} from '../app/lib/profile-stats.ts';
+const base={today:'2026-11-03',days:7,goalMinutes:120,daily:[],sessions:{count:0,finished:0,seconds:0},tasks:{total:0,done:0},subjects:[],recent:[],resources:0};
+const empty=buildProfileStats(base);assert.equal(empty.totals.seconds,0);assert.equal(empty.totals.current_streak,0);assert.equal(empty.totals.task_completion_percent,0);assert.equal(empty.period.change_percent,null);assert.equal(empty.heatmap.length,84);assert.equal(empty.chart.length,7);
+assert.equal(addStudyDays('2024-02-28',1),'2024-02-29');assert.equal(addStudyDays('2026-01-01',-1),'2025-12-31');
+const data=buildProfileStats({...base,daily:[{day:'2025-01-01',seconds:7200},{day:'2026-10-25',seconds:1800},{day:'2026-10-30',seconds:3600},{day:'2026-10-31',seconds:3600},{day:'2026-11-01',seconds:7200},{day:'2026-11-02',seconds:3600},{day:'2026-11-03',seconds:1800}],sessions:{count:8,finished:7,seconds:28800},tasks:{total:4,done:3},subjects:[{id:'a',name:'A',seconds:21600},{id:null,name:'General study',seconds:7200}]});
+assert.equal(data.totals.seconds,28800);assert.equal(data.totals.current_streak,5);assert.equal(data.totals.longest_streak,5);assert.equal(data.totals.active_days,7);assert.equal(data.totals.average_session_seconds,3600);assert.equal(data.totals.task_completion_percent,75);assert.equal(data.period.seconds,19800);assert.equal(data.period.previous_seconds,1800);assert.equal(data.period.goal_days,1);assert.equal(data.subjects[0].share,75);assert.equal(data.subjects[1].share,25);assert.equal(data.totals.best_day.day,'2026-11-01');
+const yesterday=buildProfileStats({...base,daily:[{day:'2026-11-01',seconds:60},{day:'2026-11-02',seconds:60}]});assert.equal(yesterday.totals.current_streak,2);
+const broken=buildProfileStats({...base,daily:[{day:'2026-10-31',seconds:100},{day:'2026-11-01',seconds:100}]});assert.equal(broken.totals.current_streak,0);assert.equal(broken.totals.longest_streak,2);
+const monthly=buildProfileStats({...base,days:30});assert.equal(monthly.chart.length,30);assert.equal(monthly.period.from,'2026-10-05');
+const future=buildProfileStats({...base,daily:[{day:'2026-11-04',seconds:100}]});assert.equal(future.totals.current_streak,0);assert.equal(future.period.seconds,0);assert.equal(future.totals.seconds,100);
+console.log('PASS: empty state, lifetime history beyond a year, local calendar streaks, yesterday grace, broken streaks, leap/year boundaries, period comparison, goal-day counts and subject shares');
