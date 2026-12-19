@@ -4,6 +4,12 @@ A study workspace for college exam prep. It brings daily study plans and checkli
 
 **[Open the live study room](https://afterclass-studyroom-sasha.sashamakam22.chatgpt.site/)**
 
+## How it works
+
+The app tracks progress by study day. A session spanning midnight contributes its elapsed seconds to both dates in the student’s time zone. The [API guide](API.md) documents the study tools and how they connect to ChatGPT.
+
+Run `npm test` with Node 24 to check profile statistics, leap dates, midnight splits and daylight saving transitions. The calendar checks use synthetic sessions.
+
 ## Local setup
 
 Use Node.js 22.13 or newer. From the repository root:
